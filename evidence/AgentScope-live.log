@@ -1,0 +1,46 @@
+Selected original GitHub Actions log lines (UTC)
+https://github.com/tdog54646/CubeSandbox/actions/runs/52098722376/job/161095005489
+
+2026-12-27T11:04:37.7432199Z Ran 10 tests in 0.109s
+2026-12-27T11:04:37.7433136Z OK
+2026-12-27T11:04:38.0456154Z fcefdbda8dcae89df7dfc614686e5ea82bbc0dcd7b73dd2933e8e9af5fef2e09  sample/demo.py
+2026-12-27T11:04:38.0457492Z 003a0e55d9ee7e1a48eb656d1abffef70e550bcef8efa2e01778c7dcc606c3c3  sample/sales.py
+2026-12-27T11:04:38.0458412Z f5dce13f471e088b2618d2e4dd9687b857178b36cd2bab75cdcb07a1c61881ad  sample/test_demo.py
+2026-12-27T11:04:38.0459421Z ec4a8a7fd1a9635c2175be93d97d8806bd5281fddd2fbe6c4a9b5c59d6c3aa5a  sample/sales.csv
+2026-12-27T11:04:38.0460814Z 926d08b5f9c33fc625c2cf751fa009b4ec53110c5e794ec11d7a916277c89a6f  sample/requirements.txt
+2026-12-27T11:04:38.0713093Z Model name:                              AMD EPYC 7763 64-Core Processor
+2026-12-27T11:04:38.0715071Z Hypervisor vendor:                       Microsoft
+2026-12-27T11:04:38.0759196Z Linux 7.0.0-1020-azure, /dev/kvm present
+2026-12-27T11:04:54.8845356Z /dev/loop0     xfs    64G  1.3G   63G   2% /data/cubelet
+2026-12-27T11:04:54.8846590Z cube-sandbox-one-click-v0.9.1-amd64.tar.gz: OK
+2026-12-27T11:06:03.4047940Z Creating template from cube-sandbox-int.tencentcloudcr.com/cube-sandbox/sandbox-code:latest
+2026-12-27T11:06:27.4954365Z CubeSandbox v0.9.1 · template READY (tpl-1…) · envd :49983
+2026-12-27T11:06:27.6323625Z Python 3.11.18 | AgentScope 2.0.13 | Cube SDK 0.9.1
+2026-12-27T11:06:27.6325219Z Agent.reply → FunctionTool → CubeSandbox → files.write + commands.run
+2026-12-27T11:06:30.0952524Z east          1b0a5c…    2.5s  GET after exit: 404
+2026-12-27T11:06:30.0953220Z   AgentScope: {'region': 'east', 'units': 5, 'revenue_cents': 2650}
+2026-12-27T11:06:32.6279667Z west          e8bfb7…    2.5s  GET after exit: 404
+2026-12-27T11:06:32.6280676Z   AgentScope: {'region': 'west', 'units': 4, 'revenue_cents': 1400}
+2026-12-27T11:06:35.0545604Z malformed CSV 0ca246…    2.4s  GET after exit: 404
+2026-12-27T11:06:35.0546484Z   CLI failed as expected: RuntimeError
+2026-12-27T11:06:52.1370607Z deadline      546988…   17.1s  GET after exit: 404
+2026-12-27T11:06:52.1371594Z   CLI failed as expected: RuntimeError
+2026-12-27T11:06:52.1378029Z PASS — two sales summaries, two error paths, four distinct sandboxes removed
+2026-12-27T11:06:53.3130696Z DeepSeek Flash: host runs AgentScope and the model API client; KVM runs demo.run_in_cube
+2026-12-27T11:06:54.3230534Z Flash 2ef443f234de  7b4589…  GET after exit: 404
+2026-12-27T11:06:54.3231864Z Worker result: {"case": "2ef443f234de", "result": {"region": "east", "units": 5, "revenue_cents": 2650}, "after_exit": 404}
+2026-12-27T11:06:55.3130867Z Flash 6fc008ec2d20  f4453b…  GET after exit: 404
+2026-12-27T11:06:55.3132165Z Worker result: {"case": "6fc008ec2d20", "result": {"region": "east", "units": 5, "revenue_cents": 2650}, "after_exit": 404}
+
+macOS client log for the end-to-end Flash check (6fc008ec2d20)
+The API client and AgentScope ran locally. The remote job above executed the sample's run_in_cube.
+
+2026-12-27T11:01:49+00:00  DeepSeek Flash requested via AgentScope 2.0.13 DeepSeekChatModel on macOS | run_in_cube delegated to Linux KVM
+2026-12-27T11:01:49+00:00  demo.py SHA-256 fcefdbda8dcae89df7dfc614686e5ea82bbc0dcd7b73dd2933e8e9af5fef2e09
+2026-12-27T11:01:51+00:00  DeepSeek API HTTP 200 | deepseek-flash | tool_calls | tokens (in/out) 371 41
+2026-12-27T11:01:51+00:00  AgentScope → summarize_sales | request 6fc008ec2d20 | region east
+2026-12-27T11:07:17+00:00  CubeSandbox worker https://github.com/tdog54646/CubeSandbox/actions/runs/52098722376/job/161095005489
+2026-12-27T11:07:17+00:00  Tool result {"region": "east", "units": 5, "revenue_cents": 2650} | GET after exit 404
+2026-12-27T11:07:18+00:00  DeepSeek API HTTP 200 | deepseek-flash | stop | tokens (in/out) 446 27
+2026-12-27T11:07:18+00:00  DeepSeek final JSON {"region": "east", "units": 5, "revenue_cents": 2650}
+2026-12-27T11:07:18+00:00  PASS: one successful tool call; matched region, units and revenue.
