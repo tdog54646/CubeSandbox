@@ -68,7 +68,7 @@ assert len(set(ids)) == 4
 print("PASS — two sales summaries, two error paths, four distinct sandboxes removed")
 
 subprocess.run(
-    [sys.executable, "-u", "worker.py"],
+    [sys.executable, "-u", "region_checks.py"],
     env={**os.environ, "PYTHONPATH": "sample"},
     check=True,
 )
