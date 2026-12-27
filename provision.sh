@@ -4,7 +4,7 @@ set -euo pipefail
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && ${RUNNER_ARCH:-} == X64 ]]
 test -c /dev/kvm
 lscpu | grep -E '^Model name|^Virtualization|Hypervisor vendor' || true
-if lscpu | grep -q 'AMD EPYC 9V45' && [[ "$(uname -r)" == 7.0.*-azure ]]; then
+if lscpu | grep -Eq 'AMD EPYC 9V(45|74)' && [[ "$(uname -r)" == 7.0.*-azure ]]; then
   echo '::error::v0.9.1 could not create the guest CPUID table on this hosted CPU/kernel pairing. Use another KVM runner.'
   exit 1
 fi
