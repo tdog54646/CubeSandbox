@@ -3,6 +3,7 @@
 set -euo pipefail
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && ${RUNNER_ARCH:-} == X64 ]]
 test -c /dev/kvm
+lscpu | grep -E '^Model name|^Virtualization|Hypervisor vendor' || true
 test ! -e /data/cubelet
 printf 'Linux %s, /dev/kvm present\n' "$(uname -r)"
 df -h /
@@ -54,7 +55,7 @@ if ! sudo timeout 420 bash install.sh >../setup.log 2>&1; then
   sudo systemctl list-units --failed --no-pager
   exit 1
 fi
-sudo systemctl list-units --no-pager --state=running --type=service 'cube-sandbox-*' | awk '{print $1,$4}'
+sudo systemctl list-units --no-pager --state=running --type=service 'cube-sandbox-*' | awk '/^cube-sandbox-/ {print $1,$4}'
 cli=$(command -v cubemastercli || sudo find /usr/local/services -type f -name cubemastercli -print -quit)
 test -x "$cli"
 img=cube-sandbox-int.tencentcloudcr.com/cube-sandbox/sandbox-code:latest
@@ -66,7 +67,9 @@ for i in {1..30}; do
   if grep -q 'no healthy nodes available for template creation' ../template.log && ! grep -q 'job_id=' ../template.log; then
     sleep 4
   else
-    grep -Ei 'error|timeout|failed|invalid|refused' ../template.log | grep -Eiv 'token|pass|key|secret|auth|credential|DSN|[[:alnum:]]{40,}' | cut -c1-220 | tail -8 || :
+    grep -Ei 'error|timeout|failed|invalid|refused' ../template.log | grep -Eiv 'token|pass|key|secret|auth|credential|DSN|[[:alnum:]]{40,}' | cut -c1-1200 | tail -5 || :
+    sudo journalctl -k --no-pager -n 180 | grep -Ei 'kvm|virtualization' | tail -8 || true
+    sudo systemctl is-active cube-sandbox-cubelet || true
     exit 1
   fi
 done
