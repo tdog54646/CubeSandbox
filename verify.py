@@ -45,6 +45,8 @@ def run(case, region, folder, expected=None):
         message = re.search(r"Sales analysis failed \((\w+)\)", proc.stderr)
         assert message
         print("  CLI failed as expected:", message.group(1))
+        if case.startswith("json-"):
+            assert message.group(1) == "ValueError"
         if case == "deadline":
             assert 14 < duration < 30
     return ids[0]
@@ -64,8 +66,18 @@ with tempfile.TemporaryDirectory() as tmp:
     ids.append(run("malformed CSV", "east", demo))
     (demo / "sales.py").write_text("import time\ntime.sleep(35)\n")
     ids.append(run("deadline", "east", demo))
-assert len(set(ids)) == 4
-print("PASS — two sales summaries, two error paths, four distinct sandboxes removed")
+    shutil.copyfile(sample / "sales.csv", demo / "sales.csv")
+    for name, payload in (
+        ("null", "null"),
+        ("array", "[]"),
+        ("number", "42"),
+        ("string", '"east"'),
+    ):
+        (demo / "sales.py").write_text(f"print({payload!r})\n")
+        ids.append(run(f"json-{name}", "east", demo))
+assert len(set(ids)) == 8
+print("PASS — two sales summaries, six error paths, eight distinct sandboxes removed")
+print("PASS: four non-object JSON values rejected as ValueError and cleaned up")
 
 subprocess.run(
     [sys.executable, "-u", "region_checks.py"],
