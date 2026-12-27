@@ -1,0 +1,30 @@
+name: AgentScope on CubeSandbox
+on:
+  push:
+    branches: [validation/agentscope]
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.repository == 'tdog54646/CubeSandbox'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install and test the sample
+        run: |
+          python -m pip install -q -r sample/requirements.txt
+          python -m unittest discover -v -s sample
+          sha256sum sample/*.py sample/sales.csv sample/requirements.txt
+      - name: Deploy CubeSandbox v0.9.1 on KVM and build the sandbox-code template
+        run: bash provision.sh
+      - name: Live AgentScope CSV and cleanup checks
+        env:
+          CUBE_API_URL: http://127.0.0.1:3000
+          CUBE_PROXY_NODE_IP: 127.0.0.1
+        run: python -u verify.py
