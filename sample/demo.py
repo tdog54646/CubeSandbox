@@ -9,10 +9,10 @@ from pathlib import Path
 from typing import Literal
 
 from agentscope.agent import Agent, ReActConfig
-from agentscope.credential import CredentialBase
+from agentscope.credential import CredentialBase, DeepSeekCredential
 from agentscope.formatter import OpenAIChatFormatter
 from agentscope.message import TextBlock, ToolCallBlock, ToolResultState, UserMsg
-from agentscope.model import ChatModelBase, ChatResponse
+from agentscope.model import ChatModelBase, ChatResponse, DeepSeekChatModel
 from agentscope.permission import PermissionBehavior, PermissionDecision
 from agentscope.tool import FunctionTool, ToolChunk, Toolkit
 from cubesandbox import Sandbox
@@ -100,19 +100,41 @@ def build_agent(model: ChatModelBase) -> Agent:
     )
 
 
-async def report(region: str) -> str:
+def deepseek_flash() -> DeepSeekChatModel:
+    key = os.getenv("DEEPSEEK_API_KEY", "").strip()
+    if not key:
+        raise ValueError("Set DEEPSEEK_API_KEY on the host to use --deepseek")
+    return DeepSeekChatModel(
+        credential=DeepSeekCredential(api_key=key),
+        model="deepseek-flash",
+        parameters=DeepSeekChatModel.Parameters(thinking_enable=False, max_tokens=256),
+        stream=False,
+    )
+
+
+async def report(region: str, *, deepseek: bool = False) -> str:
     if not os.getenv("CUBE_TEMPLATE_ID", "").strip():
         raise ValueError("Set CUBE_TEMPLATE_ID to a ready template ID")
-    agent = build_agent(FixedCallModel(region))
+    agent = build_agent(deepseek_flash() if deepseek else FixedCallModel(region))
     reply = await agent.reply(UserMsg("User", f"Report sales for {region}."))
+    if deepseek:
+        # A plausible answer alone does not prove that the sandbox ran.
+        results = [r for m in agent.state.context for r in m.get_content_blocks("tool_result")]
+        if len(results) != 1 or results[0].state != ToolResultState.SUCCESS:
+            raise RuntimeError("Expected one successful sales tool call")
+        if json.loads(results[0].output[0].text)["region"] != region:
+            raise RuntimeError("The model selected a different region")
     return reply.get_text_content()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--region", choices=REGIONS, default="east")
+    parser.add_argument(
+        "--deepseek", action="store_true", help="Use DeepSeek Flash on the host"
+    )
     args = parser.parse_args()
     try:
-        print(asyncio.run(report(args.region)))
+        print(asyncio.run(report(args.region, deepseek=args.deepseek)))
     except (RuntimeError, ValueError) as exc:
         raise SystemExit(str(exc)) from None

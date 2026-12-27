@@ -1,4 +1,4 @@
-"""Offline checks. Only CubeSandbox is replaced. No model or cluster credentials."""
+"""Offline checks. No model or cluster credentials are needed."""
 
 import asyncio
 import io
@@ -45,6 +45,22 @@ class ToolTest(unittest.TestCase):
         os.environ.pop("CUBE_TEMPLATE_ID")
         with self.assertRaisesRegex(ValueError, "CUBE_TEMPLATE_ID"):
             asyncio.run(demo.report("east"))
+        create.assert_not_called()
+
+    def test_deepseek_requires_key(self, create):
+        os.environ.pop("DEEPSEEK_API_KEY", None)
+        with self.assertRaisesRegex(ValueError, "DEEPSEEK_API_KEY"):
+            asyncio.run(demo.report("east", deepseek=True))
+        create.assert_not_called()
+
+    def test_model_must_use_the_tool(self, create):
+        class NoToolModel(demo.FixedCallModel):
+            async def _call_api(self, model_name, messages, **kwargs):
+                return demo.ChatResponse(content=[demo.TextBlock(text="5 units")], is_last=True)
+
+        with patch.object(demo, "deepseek_flash", return_value=NoToolModel("east")):
+            with self.assertRaisesRegex(RuntimeError, "one successful"):
+                asyncio.run(demo.report("east", deepseek=True))
         create.assert_not_called()
 
     def test_invalid_region(self, create):

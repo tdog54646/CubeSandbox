@@ -67,4 +67,8 @@ with tempfile.TemporaryDirectory() as tmp:
 assert len(set(ids)) == 4
 print("PASS — two sales summaries, two error paths, four distinct sandboxes removed")
 
-subprocess.run(["bash", "model.sh"], check=True)
+subprocess.run(
+    [sys.executable, "-u", "worker.py"],
+    env={**os.environ, "PYTHONPATH": "sample"},
+    check=True,
+)
