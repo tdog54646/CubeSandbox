@@ -66,3 +66,5 @@ with tempfile.TemporaryDirectory() as tmp:
     ids.append(run("deadline", "east", demo))
 assert len(set(ids)) == 4
 print("PASS — two sales summaries, two error paths, four distinct sandboxes removed")
+
+subprocess.run(["bash", "model.sh"], check=True)
